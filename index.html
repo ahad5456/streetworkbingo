@@ -292,17 +292,17 @@ textarea{width:100%;min-height:90px;padding:10px;border:1px solid var(--line);bo
 <ul class="hist" id="histList"></ul>
 <p class="note" id="histNote" style="margin-bottom:0">Der Verlauf wächst ab diesem Update mit. Frühere Zeiträume sind nicht gespeichert.</p>
 </section>
-<p class="note">Zum Vergleichen im Team: Stand als Text kopieren und in euren Gruppenchat schicken. Deinen Namen schreibst du im Chat selbst dazu. Eine Woche läuft von Mittwoch 13:00 bis Mittwoch 13:00, dann erscheint der Wochenabschluss.</p>
+<p class="note">Zum Vergleichen im Team: Stand als Text kopieren und in euren Gruppenchat schicken. Deinen Namen schreibst du im Chat selbst dazu. Eine Woche läuft von Freitag 17:00 bis Freitag 17:00, dann erscheint der Wochenabschluss.</p>
 <div class="btns" style="grid-template-columns:1fr 1fr"><button class="primary" id="share">Stand kopieren</button><button id="toggleTxt">Text anzeigen</button></div>
 <textarea id="txt" readonly hidden aria-label="Stand als Text"></textarea>
-<p class="note">Falls der Wochenabschluss am Mittwoch bei dir nicht erschienen ist, kannst du die neue Woche hier von Hand starten. Dann stehen die Wochenpunkte auf 0 und du bekommst eine neue Karte.</p>
+<p class="note">Falls der Wochenabschluss am Freitag bei dir nicht erschienen ist, kannst du die neue Woche hier von Hand starten. Dann stehen die Wochenpunkte auf 0 und du bekommst eine neue Karte.</p>
 <div class="btns" style="grid-template-columns:1fr"><button id="manWeek">Neue Woche von Hand starten</button></div>
 <p class="note" style="font-size:.8rem">Version 5.11.2026</p>
 
 
 
 <p class="note">Es geht nur ums Sehen. Bitte nichts fotografieren und niemanden ansprechen oder bloßstellen. Alle Aufgaben zählen auf Ehrenwort.</p>
-<p class="note">Eine neue Runde mit neuer Karte startet immer am Mittwoch um 13:00 mit dem Wochenabschluss.</p>
+<p class="note">Eine neue Runde mit neuer Karte startet immer am Freitag um 17:00 mit dem Wochenabschluss.</p>
 <p class="note">Dein Spielstand liegt nur in diesem Browser auf diesem Gerät. Wenn du den Browserverlauf löschst, ist er weg.</p>
 </section>
 </main>
@@ -317,7 +317,7 @@ textarea{width:100%;min-height:90px;padding:10px;border:1px solid var(--line);bo
 <div id="wkTeam" hidden><div class="winner" id="wkWin" hidden></div><h3>Ranking der Woche</h3><ol class="rank" id="wkRank" style="list-style:none;margin:0;padding:0"></ol></div>
 <p class="note">Jetzt vergleichen: Stand kopieren und in den Gruppenchat schicken. Danach startet ihr die neue Woche.</p>
 <textarea id="wkTxt" readonly aria-label="Wochenstand als Text"></textarea>
-<p class="note" id="wkCatch" hidden>Dieser Wochenabschluss kommt nachträglich, weil er am Mittwoch um 13:00 auf diesem Handy nicht erschienen ist. Wenn du die neue Woche hier schon gestartet hast, tippe auf „Schon gestartet“.</p>
+<p class="note" id="wkCatch" hidden>Dieser Wochenabschluss kommt nachträglich, weil er am Freitag um 17:00 auf diesem Handy nicht erschienen ist. Wenn du die neue Woche hier schon gestartet hast, tippe auf „Schon gestartet“.</p>
 <div class="btns"><button id="wkCopy">Stand kopieren</button><button class="primary big" id="wkNew">Neue Woche starten</button><button id="wkSkip" hidden>Schon gestartet, weiter</button></div>
 </div>
 </div>
@@ -511,18 +511,27 @@ function refreshSkips(){var d=dayKey();if(me.skipDay!==d){me.skipDay=d;me.skips=
 function fresh(name){me={name:name,wkv:2,weekAck:dstr(wedB(Date.now())),score:0,banked:0,found:[],skipDay:dayKey(),skips:MAXSKIP,recent:[],round:1,log:[],board:[],custom:{},days:{},counts:{},best:0,weeks:{},months:{},hist:1};newBoard()}
 function streak(){var d=new Date(),n=0;if(!me.days[dstr(d)])d.setDate(d.getDate()-1);while(me.days[dstr(d)]){n++;d.setDate(d.getDate()-1)}return n}
 function dayStart(){var d=new Date();d.setHours(0,0,0,0);return d.getTime()}
-function wedB(now){var d=new Date(now);d.setHours(13,0,0,0);d.setDate(d.getDate()-((d.getDay()+4)%7));if(d.getTime()>now)d.setDate(d.getDate()-7);return d}
+var WK_LAST_WED=new Date(2026,10,25,13,0,0,0),WK_SKIP_WED=new Date(2026,11,2,13,0,0,0),WK_FRI0=new Date(2026,11,4,17,0,0,0);
+function wedB(now){
+var f=new Date(now);f.setHours(17,0,0,0);f.setDate(f.getDate()-((f.getDay()+2)%7));if(f.getTime()>now)f.setDate(f.getDate()-7);
+if(f.getTime()>=WK_FRI0.getTime())return f;
+var d=new Date(now);d.setHours(13,0,0,0);d.setDate(d.getDate()-((d.getDay()+4)%7));if(d.getTime()>now)d.setDate(d.getDate()-7);
+if(d.getTime()>=WK_SKIP_WED.getTime())d=new Date(WK_LAST_WED.getTime());return d}
+function wedPrev(B){return wedB(B.getTime()-1)}
+function wedNext(a){if(Math.abs(a.getTime()-WK_LAST_WED.getTime())<1000)return new Date(WK_FRI0.getTime());var e=new Date(a.getTime());e.setDate(e.getDate()+7);return e}
+function wdn(d){return["So","Mo","Di","Mi","Do","Fr","Sa"][d.getDay()]}
+function hm(d){return(d.getHours()<10?"0":"")+d.getHours()+":"+(d.getMinutes()<10?"0":"")+d.getMinutes()}
 function weekStart(){return wedB(Date.now()).getTime()}
 function sum(a,b){var s=0;me.log.forEach(function(e){if(e[0]>=a&&e[0]<b)s+=e[1]});return s}
 function stats(){
-var ws=weekStart(),d=new Date(ws);d.setDate(d.getDate()-7);
+var ws=weekStart(),d=wedPrev(new Date(ws));
 return{day:sum(dayStart(),Infinity),week:sum(Math.max(ws,me.weekFrom||0),Infinity),last:sum(d.getTime(),ws)}}
 var MON=["Jänner","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"],histMode="w";
 function mkey(d){return d.getFullYear()+"-"+(d.getMonth()+1<10?"0":"")+(d.getMonth()+1)}
 function addHist(ts,d){var wk=dstr(wedB(ts)),mo=mkey(new Date(ts));me.weeks[wk]=(me.weeks[wk]||0)+d;me.months[mo]=(me.months[mo]||0)+d}
 function hRows(m){
 var rows=[],i,now=new Date();
-if(m==="w"){var B=wedB(Date.now());for(i=0;i<12;i++){var a=new Date(B.getTime());a.setDate(a.getDate()-7*i);var e=new Date(a.getTime());e.setDate(e.getDate()+7);rows.push({l:f2(a)+" – "+f2(e),v:me.weeks[dstr(a)]||0,now:i===0})}}
+if(m==="w"){var B=wedB(Date.now()),a=B,e=wedNext(B);for(i=0;i<12;i++){rows.push({l:f2(a)+" – "+f2(e),v:me.weeks[dstr(a)]||0,now:i===0});e=a;a=wedPrev(a)}}
 else if(m==="m"){for(i=0;i<12;i++){var d=new Date(now.getFullYear(),now.getMonth()-i,1);rows.push({l:MON[d.getMonth()]+" "+d.getFullYear(),v:me.months[mkey(d)]||0,now:i===0})}}
 else{var y0=now.getFullYear();Object.keys(me.months).forEach(function(k){if(+k.slice(0,4)<y0)y0=+k.slice(0,4)});
 for(var y=now.getFullYear();y>=y0;y--){var t=0;Object.keys(me.months).forEach(function(k){if(+k.slice(0,4)===y)t+=me.months[k]});rows.push({l:String(y),v:t,now:y===now.getFullYear()})}}
@@ -601,11 +610,11 @@ var wkOpen=false;
 function f2(d){return(d.getDate()<10?"0":"")+d.getDate()+"."+(d.getMonth()+1<10?"0":"")+(d.getMonth()+1)+"."}
 function pendingWeek(){var B=wedB(Date.now());return me.weekAck<dstr(B)?B:null}
 function showWeek(B){
-var a=new Date(B.getTime());a.setDate(a.getDate()-7);var p=new Date(B.getTime());p.setDate(p.getDate()-14);
+var a=wedPrev(B),p=wedPrev(a);
 var pts=sum(Math.max(a.getTime(),me.weekFrom||0),B.getTime()),prev=sum(p.getTime(),a.getTime());
-$("wkSub").textContent="Woche von Mi "+f2(a)+" bis Mi "+f2(B)+", 13:00";
+$("wkSub").textContent="Woche von "+wdn(a)+" "+f2(a)+" bis "+wdn(B)+" "+f2(B)+", "+hm(B);
 $("wkPts").textContent=pts;$("wkPrev").textContent=prev;
-$("wkTxt").value="Streetwork Bingo, Wochenstand (bis Mi "+f2(B)+", 13:00)\nPunkte: "+pts+"\nVorwoche: "+prev;
+$("wkTxt").value="Streetwork Bingo, Wochenstand (bis "+wdn(B)+" "+f2(B)+", "+hm(B)+")\nPunkte: "+pts+"\nVorwoche: "+prev;
 $("wkCatch").hidden=!me.catchUp;$("wkSkip").hidden=!me.catchUp;
 wkB=B;fillWkRank();if(me.team)pull();
 sel=-1;$("wk").hidden=false;var m=document.querySelector("main");m.inert=true;m.setAttribute("aria-hidden","true");wkOpen=true;
@@ -644,7 +653,7 @@ var to=new Promise(function(_,no){setTimeout(function(){no(new Error("Zeit"))},1
 return Promise.race([req,to])}
 function snapshot(){var o={};for(var k in me)if(k!=="team"&&k!=="tm"&&k!=="custom"&&k!=="tat"&&k!=="catchUp")o[k]=me[k];var t=JSON.stringify(o);return t.length>90000?"":t}
 function myPayload(join,replace){
-var st=stats(),B=wedB(Date.now()),pb=new Date(B.getTime());pb.setDate(pb.getDate()-7);
+var st=stats(),B=wedB(Date.now()),pb=wedPrev(B);
 return{team:me.team.code,id:me.team.id,n:me.team.name,join:!!join,replace:!!replace,bk:snapshot(),d:dstr(new Date()),dp:st.day,w:dstr(B),wp:st.week,lk:dstr(pb),lp:st.last}}
 function push(force,join,replace){
 if(!API||!me||!me.team)return Promise.resolve();
@@ -695,8 +704,7 @@ $("tMine").innerHTML=keys.map(function(k){var c=me.custom[k],mine=c.by===me.team
 function fillWkRank(){
 var box=$("wkTeam");if(!box)return;
 if(!API||!me||!me.team||!wkB){box.hidden=true;return}
-var ck=new Date(wkB.getTime());ck.setDate(ck.getDate()-7);ck=dstr(ck);
-var a=new Date(wkB.getTime());a.setDate(a.getDate()-7);
+var a=wedPrev(wkB),ck=dstr(a);
 var mine=sum(Math.max(a.getTime(),me.weekFrom||0),wkB.getTime());
 var rows=rankRows(function(m){return m.w===ck?m.wp:(m.lk===ck?m.lp:0)});
 rows.push({n:me.team.name,v:mine,you:true});
@@ -850,7 +858,7 @@ function start(){$("join").hidden=true;$("game").hidden=false;render();checkWeek
 
 me=load();
 if(me&&Array.isArray(me.board)&&me.board.length===9){
-if(me.wkv!==2){me.wkv=2;var pb=wedB(Date.now());pb.setDate(pb.getDate()-7);me.weekAck=dstr(pb);me.catchUp=true}
+if(me.wkv!==2){me.wkv=2;var pb=wedPrev(wedB(Date.now()));me.weekAck=dstr(pb);me.catchUp=true}
 var cu={};if(me.custom)for(var ck in me.custom)if(ck.charAt(0)==="u")cu[ck]=me.custom[ck];me.custom=cu;me.tm=me.tm||[];me.days=me.days||{};me.counts=me.counts||{};me.best=me.best||0;me.log=me.log||[];me.found=me.found||[];me.recent=me.recent||[];
 if(!me.hist){me.weeks={};me.months={};me.log.forEach(function(e){addHist(e[0],e[1])});me.hist=1}
 refreshSkips();me.board.forEach(function(c){if(!c.s&&!T(c.k)){var nk=swapKey();if(nk)c.k=nk}});

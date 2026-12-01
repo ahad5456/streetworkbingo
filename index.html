@@ -75,6 +75,9 @@ canvas#fx{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none
 .rank li.r4 b:nth-child(3){font-weight:600;opacity:.8}
 .rank li.rhead{background:none;border:0;min-height:0;padding:0 14px 2px;font-size:.8rem;opacity:.75;box-shadow:none}
 .rank li.rhead b{text-align:right;font-weight:600}
+.rank li.lg b:nth-child(n+3){text-align:right;font-weight:600;opacity:.75}
+.rank li.lg b.sk{font-weight:800;opacity:1}
+.lgs{display:block;color:var(--muted);font-size:.8rem}
 .rank li.r4 b:nth-child(n+3){text-align:right}
 #adv{margin-top:14px;border:3px solid #d4a017;border-radius:18px;padding:12px 14px 16px;color:#fff;background:radial-gradient(circle at 18% 12%,rgba(255,255,255,.10) 0 1.5px,transparent 2.5px) 0 0/46px 46px,radial-gradient(circle at 70% 60%,rgba(255,255,255,.08) 0 1.5px,transparent 2.5px) 0 0/62px 62px,linear-gradient(180deg,#0f4c2e,#0a3220);box-shadow:0 4px 16px rgba(0,0,0,.25)}
 .advLights{height:16px;margin:-4px -6px 4px;background:radial-gradient(circle at 6px 8px,#ff5252 0 4px,transparent 5px) 0 0/48px 16px repeat-x,radial-gradient(circle at 18px 8px,#ffd54f 0 4px,transparent 5px) 0 0/48px 16px repeat-x,radial-gradient(circle at 30px 8px,#69f0ae 0 4px,transparent 5px) 0 0/48px 16px repeat-x,radial-gradient(circle at 42px 8px,#64b5f6 0 4px,transparent 5px) 0 0/48px 16px repeat-x;animation:advTw 1.8s ease-in-out infinite}
@@ -259,7 +262,7 @@ textarea{width:100%;min-height:90px;padding:10px;border:1px solid var(--line);bo
 <p class="note">Reihe, Spalte oder Diagonale voll: +2 Bonus. Alle 8 Randfelder (Kreis): +4 Bonus. Ganze Karte voll: +5 Bonus und eine neue Karte.</p>
 
 <section id="team" hidden>
-<h2>Team</h2>
+<h2 id="tH">Team</h2>
 <div class="card" id="tRestore" hidden style="margin-bottom:12px"><p class="task" id="tRestoreTxt"></p><div class="btns"><button class="primary" id="tRestoreYes">Stand wiederherstellen</button><button id="tRestoreNo">Neu beginnen</button></div></div>
 <div id="tJoin">
 <p class="note" style="margin-top:0">Mit Name und Teamcode siehst du das Ranking der Gruppe und teilst Aufgaben mit allen.</p>
@@ -274,6 +277,24 @@ textarea{width:100%;min-height:90px;padding:10px;border:1px solid var(--line);bo
 <ol class="rank" id="tList" style="list-style:none;margin:0;padding:0"></ol>
 <p class="note" id="tInfo" style="margin-top:4px"></p>
 <div class="btns" style="grid-template-columns:1fr 1fr"><button id="tRef">Aktualisieren</button><button id="tLeave">Team verlassen</button></div>
+<div id="tLiga" hidden>
+<h3 id="tLigaH">Liga</h3>
+<div class="tabs" role="group" aria-label="Sortierung der Liga" id="lgTabs" style="grid-template-columns:1fr 1fr"><button data-s="a" aria-pressed="true">Durchschnitt</button><button data-s="s" aria-pressed="false">Summe</button></div>
+<p class="note" style="margin:8px 0 4px"><b>Diese Woche</b></p>
+<ol class="rank" id="lgWeek" style="list-style:none;margin:0;padding:0"></ol>
+<p class="note" style="margin:10px 0 4px"><b>Heute</b></p>
+<ol class="rank" id="lgDay" style="list-style:none;margin:0;padding:0"></ol>
+<p class="note" id="lgNote" style="margin-top:4px">Ø ist der Durchschnitt pro aktiver Person (aktiv = in den letzten 14 Tagen gespielt), Σ ist die Summe aller Punkte im Team.</p>
+</div>
+<button id="tSetBtn" aria-expanded="false" aria-controls="tSet" style="width:100%;margin-top:6px">Teamname und Liga einstellen</button>
+<div id="tSet" hidden style="margin-top:8px">
+<p class="note" style="margin-top:0">Der Teamname und der Liga-Code gelten für das ganze Team. Teams mit demselben Liga-Code treten gegeneinander an, alle spielen aber weiter einzeln. Andere Teams sehen nur euren Teamnamen und die Teamwerte, nie eure Namen oder den Teamcode.</p>
+<label for="tTN">Teamname</label>
+<input id="tTN" maxlength="24" autocomplete="off" placeholder="z. B. Team Süd">
+<label for="tLG">Liga-Code</label>
+<input id="tLG" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Code, den alle Teams gemeinsam haben">
+<div class="btns" style="grid-template-columns:1fr 1fr;margin-top:10px"><button class="primary" id="tSetSave">Speichern</button><button id="tSetOff" hidden>Liga verlassen</button></div>
+</div>
 <h3>Aufgabe fürs ganze Team</h3>
 <div style="display:grid;grid-template-columns:1fr auto;gap:10px"><input id="tTask" maxlength="80" autocomplete="off" placeholder="Was kann man in der Stadt sehen?" aria-label="Neue Aufgabe fürs Team"><button class="primary" id="tAdd">Hinzufügen</button></div>
 <p class="note" id="tTaskInfo" style="margin-top:6px"></p>
@@ -314,7 +335,7 @@ textarea{width:100%;min-height:90px;padding:10px;border:1px solid var(--line);bo
 <div class="stats" style="grid-template-columns:1fr">
 <div class="stat"><b id="wkPrev">0</b><span>Vorwoche</span></div>
 </div>
-<div id="wkTeam" hidden><div class="winner" id="wkWin" hidden></div><h3>Ranking der Woche</h3><ol class="rank" id="wkRank" style="list-style:none;margin:0;padding:0"></ol></div>
+<div id="wkTeam" hidden><div class="winner" id="wkWin" hidden></div><h3>Ranking der Woche</h3><ol class="rank" id="wkRank" style="list-style:none;margin:0;padding:0"></ol><div id="wkLigaBox" hidden><h3>Teamwertung der Liga</h3><ol class="rank" id="wkLiga" style="list-style:none;margin:0;padding:0"></ol></div></div>
 <p class="note">Jetzt vergleichen: Stand kopieren und in den Gruppenchat schicken. Danach startet ihr die neue Woche.</p>
 <textarea id="wkTxt" readonly aria-label="Wochenstand als Text"></textarea>
 <p class="note" id="wkCatch" hidden>Dieser Wochenabschluss kommt nachträglich, weil er am Freitag um 17:00 auf diesem Handy nicht erschienen ist. Wenn du die neue Woche hier schon gestartet hast, tippe auf „Schon gestartet“.</p>
@@ -643,7 +664,7 @@ me.round++;me.score=0;me.banked=0;me.found=[];me.recent=[];sel=-1;newBoard();
 render();save();toast("Neue Woche gestartet");window.scrollTo(0,0)};
 /* ---------- Team (Cloudflare-Worker) ---------- */
 var API="https://bingo-team.aaaaat.workers.dev";
-var TM={rank:"d",busy:false,last:0,err:""},wkB=null,lastSent="",lastSentAt=0,pushT=0;
+var TM={rank:"d",busy:false,last:0,err:"",tn:"",lg:"",liga:null,lgSort:"a"},wkB=null,lastSent="",lastSentAt=0,pushT=0;
 function rid(){var s="",c="abcdefghijklmnopqrstuvwxyz0123456789";for(var i=0;i<12;i++)s+=c.charAt(rnd(36));return s}
 function normCode(v){return String(v||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40)}
 function api(path,body){
@@ -657,7 +678,7 @@ var st=stats(),B=wedB(Date.now()),pb=wedPrev(B);
 return{team:me.team.code,id:me.team.id,n:me.team.name,join:!!join,replace:!!replace,bk:snapshot(),d:dstr(new Date()),dp:st.day,w:dstr(B),wp:st.week,lk:dstr(pb),lp:st.last}}
 function push(force,join,replace){
 if(!API||!me||!me.team)return Promise.resolve();
-var p=myPayload(join,replace),sig=JSON.stringify([p.n,p.d,p.dp,p.w,p.wp,p.lk,p.lp,p.bk]);
+var p=myPayload(join,replace),sig=JSON.stringify([p.n,p.d,p.dp,p.w,p.wp,p.lk,p.lp,p.bk,TM.lg,TM.tn]);
 if(!force&&sig===lastSent&&Date.now()-lastSentAt<30*60000)return Promise.resolve();
 return api("/sync",p).then(function(){lastSent=sig;lastSentAt=Date.now()})}
 function schedPush(){if(!API||!me||!me.team)return;clearTimeout(pushT);pushT=setTimeout(function(){push(false).catch(function(){})},8000)}
@@ -669,7 +690,9 @@ me.custom=n}
 function pull(){
 if(!API||!me||!me.team)return Promise.resolve();
 TM.busy=true;renderTeam();
-return api("/state?team="+encodeURIComponent(me.team.code)).then(function(j){
+var pwB=pendingWeek(),q="/state?team="+encodeURIComponent(me.team.code)+"&d="+dstr(new Date())+"&w="+dstr(wedB(Date.now()))+(pwB?"&pw="+dstr(wedPrev(pwB)):"");
+return api(q).then(function(j){
+var ol=TM.lg+"|"+TM.tn;TM.tn=j.tn||"";TM.lg=j.lg||"";TM.liga=j.liga||null;if(TM.lg&&TM.lg+"|"+TM.tn!==ol)schedPush();
 me.tm=j.members||[];applyTasks(j.tasks||[]);TM.err="";TM.last=Date.now();save()
 }).catch(function(){TM.err="Keine Verbindung zum Team. Es gilt der zuletzt geladene Stand."}).then(function(){
 TM.busy=false;render();fillWkRank()})}
@@ -684,17 +707,38 @@ return '<li class="r4'+(x.you?' you':'')+'"><b>'+(med||x.r)+'</b><span>'+esc(x.n
 function rankHtml(rows){
 return rows.map(function(x){var med=x.v>0?(x.r===1?"🥇":x.r===2?"🥈":x.r===3?"🥉":""):"";
 return '<li'+(x.you?' class="you"':'')+'><b>'+(med||x.r)+'</b><span>'+esc(x.n)+(x.you?' (du)':'')+'</span><b>'+x.v+'</b></li>'}).join("")}
+function lgNum(v){return(Math.round((v||0)*10)/10).toFixed(1).replace(".",",")}
+function ligaRows(ka,ks,sk){
+var rows=(TM.liga||[]).map(function(x){return{n:x.n,c:x.c,a:x[ka],s:x[ks],you:!!x.you,v:x[sk==="s"?ks:ka]}});
+rows.sort(function(a,b){return b.v-a.v||b.s-a.s||(a.n<b.n?-1:1)});
+var r=0,prev=null;rows.forEach(function(x,i){if(x.v!==prev){r=i+1;prev=x.v}x.r=r});return rows}
+function ligaHtml(rows,sk){
+return '<li class="rhead"><b></b><span></span><b>Ø</b><b>Σ</b></li>'+rows.map(function(x){
+var med=x.v>0?(x.r===1?"🥇":x.r===2?"🥈":x.r===3?"🥉":""):"";
+return '<li class="r4 lg'+(x.you?' you':'')+'"><b>'+(med||x.r)+'</b><span>'+esc(x.n)+(x.you?' (ihr)':'')+'<span class="lgs">'+x.c+(x.c===1?' Person':' Personen')+'</span></span><b'+(sk!=="s"?' class="sk"':'')+'>'+lgNum(x.a)+'</b><b'+(sk==="s"?' class="sk"':'')+'>'+x.s+'</b></li>'}).join("")}
+function renderLiga(){
+var on=!!(TM.lg&&TM.liga);
+$("tH").textContent=TM.tn||"Team";
+$("tLiga").hidden=!on;$("tSetOff").hidden=!TM.lg;
+$("tSetBtn").textContent=TM.lg||TM.tn?"Teamname und Liga ändern":"Teamname und Liga einstellen";
+if(!on)return;
+$("tLigaH").textContent="Liga: "+TM.lg;
+Array.prototype.forEach.call($("lgTabs").querySelectorAll("button"),function(b){b.setAttribute("aria-pressed",b.getAttribute("data-s")===TM.lgSort?"true":"false")});
+if(!TM.liga.length){$("lgWeek").innerHTML='<li style="display:block">Noch keine Werte. Sobald ihr Punkte sammelt, erscheint ihr hier.</li>';$("lgDay").innerHTML="";return}
+$("lgWeek").innerHTML=ligaHtml(ligaRows("aw","sw",TM.lgSort),TM.lgSort);
+$("lgDay").innerHTML=ligaHtml(ligaRows("ad","sd",TM.lgSort),TM.lgSort)}
 function renderTeam(){
 var box=$("team");if(!box)return;
 box.hidden=!API;if(!API)return;
 var inTeam=!!(me&&me.team);
 $("tJoin").hidden=inTeam;$("tIn").hidden=!inTeam;
-if(!inTeam)return;
+if(!inTeam){$("tH").textContent="Team";return}
 var st=stats(),B=wedB(Date.now()),wk=dstr(B),dk=dstr(new Date());
 var rows=rankRows(function(m){return m.w===wk?m.wp:0});
 rows.forEach(function(x){var m=(me.tm||[]).filter(function(y){return y.n===x.n&&y.id!==me.team.id})[0];x.d=m&&m.d===dk?m.dp:0});
 rows.push({n:me.team.name,v:st.week,d:st.day,you:true});
 $("tList").innerHTML='<li class="rhead"><b></b><span></span><b>Heute</b><b>Woche</b></li>'+rankHtml2(sortRows(rows));
+renderLiga();
 var t=TM.last?new Date(TM.last):null,hh=t?(t.getHours()<10?"0":"")+t.getHours()+":"+(t.getMinutes()<10?"0":"")+t.getMinutes():"";
 $("tInfo").textContent=(TM.busy?"Lade …":TM.err||(hh?"Aktualisiert um "+hh+" Uhr. ":""))+(TM.busy||TM.err?"":(rows.length<2?"Bisher bist du allein in diesem Team. Stimmt der Teamcode? ":"")+"Teamcode: "+me.team.code);
 var keys=Object.keys(me.custom),all=keys.length,own=keys.filter(function(k){return me.custom[k].by===me.team.id}).length;
@@ -711,8 +755,26 @@ rows.push({n:me.team.name,v:mine,you:true});
 sortRows(rows);
 $("wkRank").innerHTML=rankHtml(rows);
 var top=rows[0],w=$("wkWin");
+var lb=$("wkLigaBox");
+if(TM.lg&&TM.liga&&TM.liga.some(function(x){return x.sp>0})){$("wkLiga").innerHTML=ligaHtml(ligaRows("ap","sp","a"),"a");lb.hidden=false}else lb.hidden=true;
 if(top&&top.v>0){var names=rows.filter(function(x){return x.r===1}).map(function(x){return x.n}).join(" & ");w.textContent="🏆 Wochensieg: "+names+" mit "+top.v+" Punkten";w.hidden=false}else w.hidden=true;
 box.hidden=false}
+$("lgTabs").addEventListener("click",function(e){var b=e.target.closest?e.target.closest("button"):null;if(!b)return;TM.lgSort=b.getAttribute("data-s")==="s"?"s":"a";renderLiga()});
+$("tSetBtn").onclick=function(){var u=$("tSet");u.hidden=!u.hidden;if(!u.hidden){$("tTN").value=TM.tn||"";$("tLG").value=TM.lg||""}$("tSetBtn").setAttribute("aria-expanded",u.hidden?"false":"true")};
+function saveTeamSet(tn,lg,msg){
+if(!me||!me.team)return;
+var btn=$("tSetSave");btn.disabled=true;
+api("/teamname",{team:me.team.code,id:me.team.id,tn:tn,lg:lg}).then(function(j){
+TM.tn=j.tn||"";TM.lg=j.lg||"";if(!TM.lg)TM.liga=null;
+$("tSet").hidden=true;$("tSetBtn").setAttribute("aria-expanded","false");
+return push(true).catch(function(){}).then(pull).then(function(){toast(msg)})
+}).catch(function(e){toast(e.message==="vergeben"?"Dieser Teamname ist in der Liga schon vergeben":e.message==="voll"?"Die Liga ist voll":e.message==="name"?"Bitte einen Teamnamen eingeben":e.message==="liga"?"Der Liga-Code ist nicht gültig":"Hat nicht geklappt, bitte nochmal versuchen")}).then(function(){btn.disabled=false;renderLiga()})}
+$("tSetSave").onclick=function(){
+var tn=$("tTN").value.replace(/\s+/g," ").trim().slice(0,24),lg=normCode($("tLG").value);
+if(lg&&lg.length<4){toast("Der Liga-Code braucht mindestens 4 Zeichen");return}
+if(lg&&tn.length<2){toast("Bitte einen Teamnamen eingeben");return}
+saveTeamSet(tn,lg,lg?"Gespeichert, gilt für das ganze Team":"Teamname gespeichert")};
+$("tSetOff").onclick=function(){saveTeamSet($("tTN").value.replace(/\s+/g," ").trim().slice(0,24),"","Liga verlassen")};
 $("tRef").onclick=function(){push(true).catch(function(){}).then(pull)};
 var leaveT=0;
 $("tLeave").onclick=function(){
@@ -720,7 +782,7 @@ var b=this;
 if(!leaveT){b.textContent="Wirklich? Nochmal tippen";leaveT=setTimeout(function(){leaveT=0;b.textContent="Team verlassen"},4000);return}
 clearTimeout(leaveT);leaveT=0;b.textContent="Team verlassen";
 var t=me.team;api("/leave",{team:t.code,id:t.id}).catch(function(){});
-me.team=null;me.tm=[];me.custom={};render();save();toast("Team verlassen")};
+me.team=null;me.tm=[];me.custom={};TM.tn="";TM.lg="";TM.liga=null;render();save();toast("Team verlassen")};
 function joinFail(old,e){me.team=old||null;toast(e&&e.message==="vergeben"?"Der Name ist im Team schon vergeben":e&&e.message==="voll"?"Das Team ist voll":"Beitritt hat nicht geklappt, bitte nochmal versuchen")}
 function doJoin(n,c,replace,alone){
 var old=me.team;me.team={code:c,id:rid(),name:n};TM.pend=null;
